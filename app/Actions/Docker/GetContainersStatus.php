@@ -580,7 +580,14 @@ class GetContainersStatus implements ShouldBeUnique
 
         foreach ($this->serviceContainerStatuses as $key => $containerStatuses) {
             // Parse key: serviceId:subType:subId
-            [$serviceId, $subType, $subId] = explode(':', $key);
+            $parts = explode(':', $key);
+            if (count($parts) < 3) {
+                continue;
+            }
+            [$serviceId, $subType, $subId] = $parts;
+            if ($serviceId === '' || $subId === '' || ! is_numeric($subId)) {
+                continue;
+            }
 
             $service = $services->where('id', $serviceId)->first();
             if (! $service) {
